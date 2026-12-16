@@ -1,0 +1,10 @@
+// Design tokens. Exposed as CSS custom properties in global.scss, consumed via var().
+$breakpoints: (
+  sm: 480px,
+  md: 768px,
+  lg: 1024px,
+);
+
+$radius-sm: 8px;
+$radius-md: 14px;
+$radius-lg: 22px;
