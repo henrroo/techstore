@@ -1,6 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { resolveAssetUrl } from '../../../../../shared/infrastructure/http/asset-url.js';
-import type { Product } from '../../../domain/product.js';
+import {
+  PRODUCT_CATEGORIES,
+  type Product,
+  type ProductCategory,
+} from '../../../domain/product.js';
 
 export class ProductResponseDto {
   @ApiProperty({ format: 'uuid' })
@@ -26,15 +30,32 @@ export class ProductResponseDto {
 
   @ApiProperty({
     example:
-      'https://d111111abcdef8.cloudfront.net/images/products/headphones.svg',
+      'https://d111111abcdef8.cloudfront.net/images/catalog/headphones-1.webp',
     description:
       'Absolute CDN URL when ASSETS_BASE_URL is set, otherwise a path relative to the web app',
   })
   imageUrl: string;
 
+  @ApiProperty({
+    type: [String],
+    description:
+      'Gallery, cover first. Each file also exists at 640px wide with a "-640" suffix before the extension.',
+  })
+  images: string[];
+
+  @ApiProperty({ enum: PRODUCT_CATEGORIES, example: 'audio' })
+  category: ProductCategory;
+
+  @ApiProperty({ type: [String], example: ['40h battery', 'Adaptive ANC'] })
+  highlights: string[];
+
   static from(product: Product, assetsBaseUrl?: string): ProductResponseDto {
     return Object.assign(new ProductResponseDto(), product, {
       imageUrl: resolveAssetUrl(product.imageUrl, assetsBaseUrl),
+      images: product.images.map((path) =>
+        resolveAssetUrl(path, assetsBaseUrl),
+      ),
+      highlights: [...product.highlights],
     });
   }
 }

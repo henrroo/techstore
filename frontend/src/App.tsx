@@ -45,7 +45,7 @@ export default function App() {
   }, [dispatch, step, products.status, product]);
 
   if (step === 'RESULT' && transaction) {
-    return <PaymentResult transaction={transaction} productName={product?.name} />;
+    return <PaymentResult transaction={transaction} product={product} />;
   }
 
   return (

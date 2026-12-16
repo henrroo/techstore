@@ -45,7 +45,10 @@ describe('ProductPage', () => {
     renderWithStore(<App />);
     const img = await screen.findByRole('img', { name: 'Aurora ANC Headphones' });
     fireEvent.error(img);
-    await waitFor(() => expect(screen.queryByRole('img')).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole('img', { name: 'Aurora ANC Headphones' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('img', { name: 'Aurora ANC Headphones, view 2' })).toBeInTheDocument();
   });
 });
 

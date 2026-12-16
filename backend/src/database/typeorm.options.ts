@@ -5,6 +5,7 @@ import { DeliveryOrmEntity } from '../modules/deliveries/infrastructure/persiste
 import { ProductOrmEntity } from '../modules/products/infrastructure/persistence/product.orm-entity.js';
 import { TransactionOrmEntity } from '../modules/transactions/infrastructure/persistence/transaction.orm-entity.js';
 import { InitialSchema1797442615312 } from './migrations/1797442615312-InitialSchema.js';
+import { ProductGallery1797450000000 } from './migrations/1797450000000-ProductGallery.js';
 
 /** Reads one setting; same shape as `ConfigService.get` so both Nest and the CLI can use it. */
 export type ConfigReader = (key: string) => string | number | undefined;
@@ -17,7 +18,10 @@ export const ORM_ENTITIES = [
 ];
 
 /** Versioned schema changes, applied in order (`DB_MIGRATIONS_RUN=true` runs them at boot). */
-export const MIGRATIONS = [InitialSchema1797442615312];
+export const MIGRATIONS = [
+  InitialSchema1797442615312,
+  ProductGallery1797450000000,
+];
 
 /**
  * TLS to PostgreSQL. In production the server certificate is verified against `DB_SSL_CA`

@@ -1,0 +1,172 @@
+@use '../../../styles/mixins' as *;
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgb(246 247 251 / 82%);
+  border-bottom: 1px solid var(--color-border-soft);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+
+.inner {
+  display: grid;
+  grid-template-areas:
+    'brand secure'
+    'search search';
+  grid-template-columns: 1fr auto;
+  gap: var(--space-3);
+  align-items: center;
+  width: min(100%, 1200px);
+  padding: var(--space-3) var(--space-4);
+  margin-inline: auto;
+
+  @include from(md) {
+    grid-template-areas: 'brand search secure';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-5);
+  }
+}
+
+.brand {
+  display: flex;
+  grid-area: brand;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--color-ink);
+  text-decoration: none;
+
+  &:focus-visible {
+    @include focus-ring;
+    border-radius: var(--radius-sm);
+  }
+}
+
+.logo svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+
+  rect {
+    fill: var(--color-primary);
+  }
+
+  path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+
+  circle {
+    fill: var(--color-accent);
+  }
+}
+
+.name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  grid-area: search;
+  align-items: center;
+  max-width: 560px;
+
+  @include from(md) {
+    justify-self: center;
+    width: 100%;
+  }
+
+  svg {
+    position: absolute;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 40px 0 42px;
+    font-size: 1rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: 999px;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+    appearance: none;
+
+    &::placeholder {
+      color: #9a9fb2;
+    }
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    &:focus {
+      border-color: var(--color-focus);
+      outline: none;
+      box-shadow: 0 0 0 4px rgb(109 106 245 / 18%);
+    }
+  }
+}
+
+.clear {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+
+  &:hover {
+    background: var(--color-bg);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.secure {
+  display: flex;
+  grid-area: secure;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--color-success);
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.srOnly {
+  @include visually-hidden;
+}

@@ -14,6 +14,9 @@ export const toDomainProduct = (row: ProductOrmEntity): Product => ({
   currency: row.currency,
   stock: row.stock,
   imageUrl: row.imageUrl,
+  images: row.images.length > 0 ? row.images : [row.imageUrl],
+  category: row.category,
+  highlights: row.highlights,
 });
 
 /** Driven adapter: implements the product port with TypeORM + PostgreSQL. */

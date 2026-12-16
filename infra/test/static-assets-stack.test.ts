@@ -75,12 +75,12 @@ describe('StaticAssetsStack', () => {
 
   it('uploads the product images as SVG with long cache headers and invalidates them', () => {
     template.hasResourceProperties('Custom::CDKBucketDeployment', {
-      DestinationBucketKeyPrefix: 'images/products/',
+      DestinationBucketKeyPrefix: 'images/catalog/',
       SystemMetadata: {
-        'content-type': 'image/svg+xml',
+        'content-type': 'image/webp',
         'cache-control': PRODUCT_IMAGES_CACHE_CONTROL,
       },
-      DistributionPaths: ['/images/products/*'],
+      DistributionPaths: ['/images/catalog/*'],
     });
   });
 

@@ -1,0 +1,148 @@
+@use '../../../styles/mixins' as *;
+
+.gallery {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: linear-gradient(135deg, #eceafe, #e3f7e2);
+
+  @media (hover: hover) {
+    &:hover .arrow {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+  }
+}
+
+.track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+  }
+}
+
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--color-ink);
+  cursor: pointer;
+  background: rgb(255 255 255 / 88%);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgb(13 15 28 / 18%);
+  opacity: 0;
+  transform: translateY(-50%) scale(0.85);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+  backdrop-filter: blur(6px);
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+
+  // Touch screens swipe instead; keep arrows out of the way there.
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.prev {
+  left: var(--space-2);
+}
+
+.next {
+  right: var(--space-2);
+}
+
+.dots {
+  position: absolute;
+  bottom: var(--space-2);
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  padding: 5px 8px;
+  background: rgb(13 15 28 / 35%);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  backdrop-filter: blur(6px);
+}
+
+%dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  cursor: pointer;
+  background: rgb(255 255 255 / 55%);
+  border: 0;
+  border-radius: 999px;
+  transition:
+    width 0.25s ease,
+    background-color 0.25s ease;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.dot {
+  @extend %dot;
+}
+
+.dotActive {
+  @extend %dot;
+  width: 18px;
+  background: #fff;
+}

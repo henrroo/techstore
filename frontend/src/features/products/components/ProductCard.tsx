@@ -1,46 +1,35 @@
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { Button } from '../../../shared/components/Button';
 import { formatCop } from '../../../shared/utils/format';
+import { CATEGORY_LABELS } from '../catalog';
 import type { Product } from '../products.types';
 import styles from './ProductCard.module.scss';
+import { ProductGallery } from './ProductGallery';
 
 interface ProductCardProps {
   product: Product;
   onBuy: (product: Product) => void;
-  /** Position in the grid, used to stagger the entrance animation. */
+  /** Position in the grid, used to stagger the entrance animation and prioritise images. */
   index?: number;
 }
 
 const LOW_STOCK = 3;
 
 export function ProductCard({ product, onBuy, index = 0 }: ProductCardProps) {
-  const [imageFailed, setImageFailed] = useState(false);
   const soldOut = product.stock === 0;
   const lowStock = !soldOut && product.stock <= LOW_STOCK;
   const stockClass = soldOut ? styles.stockOut : lowStock ? styles.stockLow : styles.stock;
+  const images = product.images?.length ? product.images : [product.imageUrl];
 
   return (
     <article
-      className={styles.card}
+      className={soldOut ? `${styles.card} ${styles.soldOut}` : styles.card}
       aria-labelledby={`product-${product.id}`}
-      style={{ '--stagger': index } as CSSProperties}
+      style={{ '--stagger': Math.min(index, 8) } as CSSProperties}
     >
       <div className={styles.media}>
-        {imageFailed ? (
-          <div className={styles.placeholder} aria-hidden="true">
-            {product.name.charAt(0)}
-          </div>
-        ) : (
-          <img
-            src={product.imageUrl}
-            alt={product.name}
-            width={480}
-            height={360}
-            loading="lazy"
-            decoding="async"
-            onError={() => setImageFailed(true)}
-          />
-        )}
+        <ProductGallery name={product.name} images={images} priority={index < 3} />
+        <span className={styles.category}>{CATEGORY_LABELS[product.category] ?? product.category}</span>
       </div>
 
       <div className={styles.body}>
@@ -49,11 +38,17 @@ export function ProductCard({ product, onBuy, index = 0 }: ProductCardProps) {
         </h2>
         <p className={styles.description}>{product.description}</p>
 
+        {product.highlights?.length > 0 && (
+          <ul className={styles.highlights} aria-label="Highlights">
+            {product.highlights.map((highlight) => (
+              <li key={highlight}>{highlight}</li>
+            ))}
+          </ul>
+        )}
+
         <div className={styles.footer}>
           <span className={styles.price}>{formatCop(product.priceInCents)}</span>
-          <span className={stockClass}>
-            {soldOut ? 'Sold out' : `${product.stock} in stock`}
-          </span>
+          <span className={stockClass}>{soldOut ? 'Sold out' : `${product.stock} in stock`}</span>
         </div>
 
         <Button

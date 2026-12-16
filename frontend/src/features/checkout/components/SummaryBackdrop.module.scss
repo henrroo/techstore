@@ -1,11 +1,19 @@
+@use '../../../styles/mixins' as *;
+
+// ---------- Back layer ----------
 .back {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-3);
+}
+
+.backTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .edit {
-  align-self: flex-start;
   min-height: 40px;
   padding-inline: var(--space-2);
   margin-left: calc(-1 * var(--space-2));
@@ -17,39 +25,101 @@
 }
 
 .step {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   opacity: 0.75;
 }
 
+.backProduct {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  animation: rise-in 0.45s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  img {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border: 2px solid rgb(255 255 255 / 80%);
+    border-radius: var(--radius-md);
+  }
+
+  > div {
+    min-width: 0;
+  }
+}
+
 .backTitle {
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   font-weight: 750;
+  line-height: 1.2;
+}
+
+.backMeta {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+// ---------- Receipt ----------
+.receipt {
+  position: relative;
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+
+  // Perforated edge like a printed receipt.
+  &::after {
+    position: absolute;
+    right: var(--space-3);
+    bottom: -6px;
+    left: var(--space-3);
+    height: 12px;
+    content: '';
+    background: radial-gradient(circle at 6px 0, var(--color-surface) 5px, transparent 5.5px) 0 6px / 16px 12px
+      repeat-x;
+  }
 }
 
 .lines {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-4);
+  gap: var(--space-3);
+  margin: 0;
 
   div {
     display: flex;
     gap: var(--space-3);
     justify-content: space-between;
+    animation: rise-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+    @for $i from 1 through 4 {
+      &:nth-child(#{$i}) {
+        animation-delay: 0.15s + 0.07s * $i;
+      }
+    }
   }
 
   dt {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    color: var(--color-text-muted);
+    font-weight: 600;
     overflow-wrap: anywhere;
+
+    small {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--color-text-muted);
+    }
   }
 
   dd {
     margin: 0;
-    font-weight: 600;
+    font-weight: 650;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
@@ -57,25 +127,45 @@
 
 .total {
   padding-top: var(--space-3);
-  margin-top: var(--space-1);
-  border-top: 1px dashed var(--color-border);
+  border-top: 1.5px dashed var(--color-border);
 
   dt,
   dd {
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     font-weight: 800;
-    color: var(--color-text);
+    color: var(--color-ink);
+  }
+}
+
+// ---------- Info blocks ----------
+.blocks {
+  display: grid;
+  gap: var(--space-3);
+
+  @include from(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 .block {
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.blockLabel {
+  margin-bottom: var(--space-2);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.blockRow {
   display: flex;
   gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-3);
-  margin-bottom: var(--space-3);
-  background: var(--color-bg);
-  border-radius: var(--radius-md);
+  align-items: flex-start;
 
   > div {
     min-width: 0;
@@ -95,13 +185,37 @@
 
 .pin {
   flex-shrink: 0;
-  width: 44px;
+  width: 28px;
   height: 28px;
   fill: none;
   stroke: var(--color-primary);
   stroke-width: 1.8;
 }
 
+.arrival {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-3);
+  margin-top: var(--space-3);
+  font-size: 0.88rem;
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-accent) 35%, white);
+  border-radius: var(--radius-sm);
+
+  svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--color-success);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// ---------- Consent ----------
 .terms {
   display: flex;
   flex-direction: column;
@@ -109,6 +223,7 @@
   margin-top: var(--space-4);
 
   label {
+    position: relative;
     display: flex;
     gap: var(--space-3);
     align-items: flex-start;
@@ -117,11 +232,28 @@
   }
 
   input {
-    flex-shrink: 0;
+    position: absolute;
     width: 22px;
     height: 22px;
     margin: 0;
-    accent-color: var(--color-primary);
+    opacity: 0;
+  }
+
+  input:focus-visible + .box {
+    @include focus-ring;
+  }
+
+  input:checked + .box {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+
+    &::after {
+      transform: rotate(45deg) scale(1);
+    }
+  }
+
+  input:disabled + .box {
+    opacity: 0.5;
   }
 
   a {
@@ -130,6 +262,33 @@
   }
 }
 
+.box {
+  position: relative;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  background: var(--color-surface);
+  border: 2px solid #b9bdcc;
+  border-radius: 7px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &::after {
+    position: absolute;
+    top: 2px;
+    left: 6px;
+    width: 6px;
+    height: 11px;
+    content: '';
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+}
+
+// ---------- Footer ----------
 .live {
   min-height: 1.2em;
   margin-bottom: var(--space-2);
@@ -142,6 +301,47 @@
   }
 }
 
+.payBar {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.payTotal {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  line-height: 1.15;
+
+  span {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  strong {
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 360px) {
+    display: none;
+  }
+}
+
+.lock {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.hint {
+  margin-top: var(--space-2);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
 .error {
   padding: var(--space-3);
   margin-top: var(--space-4);
@@ -149,4 +349,11 @@
   color: var(--color-danger);
   background: rgb(198 43 59 / 8%);
   border-radius: var(--radius-sm);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }

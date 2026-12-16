@@ -52,6 +52,11 @@ describe('Products adapters', () => {
       expect(listed.imageUrl).toBe(`${cdn}/images/products/headphones.svg`);
       expect(one.imageUrl).toBe(`${cdn}/images/products/headphones.svg`);
       expect(product.imageUrl).toBe('/images/products/headphones.svg');
+      expect(listed.images).toEqual([
+        `${cdn}/images/products/headphones.svg`,
+        `${cdn}/images/products/headphones-2.svg`,
+      ]);
+      expect(listed.category).toBe('audio');
     });
 
     it('GET /products/:id answers 404 when not found', async () => {
@@ -80,6 +85,12 @@ describe('Products adapters', () => {
       const [product] = await repository.findAll();
       expect(product).toEqual(buildProduct());
       expect(ormRepo.find).toHaveBeenCalledWith({ order: { name: 'ASC' } });
+    });
+
+    it('falls back to the cover when a row has no gallery yet', async () => {
+      ormRepo.find.mockResolvedValueOnce([{ ...row, images: [] }]);
+      const [product] = await repository.findAll();
+      expect(product.images).toEqual([row.imageUrl]);
     });
 
     it('returns null when a product is missing', async () => {

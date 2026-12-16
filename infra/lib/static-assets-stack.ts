@@ -10,17 +10,20 @@ import { allowDistributionRead } from './constructs/private-bucket-origin.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-/** Product illustrations drawn by scripts/draw-product-images.py: the single source of truth. */
-export const PRODUCT_IMAGES_DIR = path.resolve(here, '../../frontend/public/images/products');
+/**
+ * Product photos prepared by scripts/build-catalog-images.sh (WebP at 1200px and 640px):
+ * the single source of truth, also served by the web app in local development.
+ */
+export const PRODUCT_IMAGES_DIR = path.resolve(here, '../../frontend/public/images/catalog');
 
-/** Same key layout as the relative paths stored in the catalog (`/images/products/<name>.svg`). */
-export const PRODUCT_IMAGES_PREFIX = 'images/products/';
+/** Same key layout as the relative paths stored in the catalog (`/images/catalog/<name>.webp`). */
+export const PRODUCT_IMAGES_PREFIX = 'images/catalog/';
 
 /** Browsers keep an image for 7 days; CloudFront keeps it for a year and is invalidated on deploy. */
 export const PRODUCT_IMAGES_CACHE_CONTROL = 'public, max-age=604800, s-maxage=31536000';
 
 export interface StaticAssetsStackProps extends StackProps {
-  /** Folder with the SVG files to publish. Defaults to the frontend's product images. */
+  /** Folder with the WebP files to publish. Defaults to the frontend's catalog photos. */
   readonly productImagesDir?: string;
 }
 
@@ -106,7 +109,7 @@ export class StaticAssetsStack extends Stack {
       sources: [s3deploy.Source.asset(props.productImagesDir ?? PRODUCT_IMAGES_DIR)],
       destinationBucket: this.bucket,
       destinationKeyPrefix: PRODUCT_IMAGES_PREFIX,
-      contentType: 'image/svg+xml',
+      contentType: 'image/webp',
       cacheControl: [s3deploy.CacheControl.fromString(PRODUCT_IMAGES_CACHE_CONTROL)],
       prune: true,
       distribution: this.distribution,

@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { Button } from '../../../shared/components/Button';
 import { formatCop } from '../../../shared/utils/format';
+import type { Product } from '../../products/products.types';
 import { fetchProducts } from '../../products/productsSlice';
+import { srcSetFor } from '../../../shared/utils/images';
 import type { Transaction, TransactionStatus } from '../checkout.types';
 import { checkoutFinished, resumePayment } from '../checkoutSlice';
 import styles from './PaymentResult.module.scss';
@@ -51,13 +53,16 @@ function StatusIcon({ tone }: { tone: Tone }) {
   );
 }
 
+/** Seconds before a final result sends the customer back to the catalog (step 5). */
+export const REDIRECT_SECONDS = 15;
+
 interface PaymentResultProps {
   transaction: Transaction;
-  productName?: string;
+  product?: Product;
 }
 
 /** Step 4: final status of the transaction. */
-export function PaymentResult({ transaction, productName }: PaymentResultProps) {
+export function PaymentResult({ transaction, product }: PaymentResultProps) {
   const dispatch = useAppDispatch();
   const activity = useAppSelector((state) => state.checkout.activity);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -67,14 +72,36 @@ export function PaymentResult({ transaction, productName }: PaymentResultProps) 
     headingRef.current?.focus();
   }, [transaction.status]);
 
-  const backToStore = () => {
+  const isFinal = transaction.status !== 'PENDING';
+  const [secondsLeft, setSecondsLeft] = useState(REDIRECT_SECONDS);
+  const [stay, setStay] = useState(false);
+  const autoRedirect = isFinal && !stay;
+
+  const backToStore = useCallback(() => {
     dispatch(checkoutFinished());
     void dispatch(fetchProducts()); // step 5: product page with the stock updated
-  };
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!autoRedirect) return;
+    const timer = setInterval(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearInterval(timer);
+  }, [autoRedirect]);
+
+  useEffect(() => {
+    if (autoRedirect && secondsLeft <= 0) backToStore();
+  }, [autoRedirect, secondsLeft, backToStore]);
 
   return (
     <main className={styles.page}>
       <section className={`${styles.card} ${styles[copy.tone]}`} aria-live="polite">
+        {copy.tone === 'success' && (
+          <div className={styles.confetti} aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => (
+              <span key={i} />
+            ))}
+          </div>
+        )}
         <span className={styles.iconWrap}>
           <StatusIcon tone={copy.tone} />
         </span>
@@ -89,11 +116,21 @@ export function PaymentResult({ transaction, productName }: PaymentResultProps) 
             <dt>Transaction number</dt>
             <dd className={styles.reference}>{transaction.reference}</dd>
           </div>
-          {productName && (
+          {product && (
             <div>
               <dt>Product</dt>
-              <dd>
-                {productName} × {transaction.quantity}
+              <dd className={styles.productCell}>
+                <img
+                  src={product.imageUrl}
+                  srcSet={srcSetFor(product.imageUrl)}
+                  sizes="40px"
+                  alt=""
+                  width={1200}
+                  height={900}
+                />
+                <span>
+                  {product.name} × {transaction.quantity}
+                </span>
               </dd>
             </div>
           )}
@@ -132,6 +169,18 @@ export function PaymentResult({ transaction, productName }: PaymentResultProps) 
             Back to the store
           </Button>
         </div>
+
+        {autoRedirect && (
+          <div className={styles.redirect}>
+            <p role="timer" aria-live="off">
+              Returning to the store in {Math.max(secondsLeft, 0)}s
+            </p>
+            <span className={styles.redirectBar} style={{ animationDuration: `${REDIRECT_SECONDS}s` }} aria-hidden="true" />
+            <button type="button" className={styles.stay} onClick={() => setStay(true)}>
+              Stay on this page
+            </button>
+          </div>
+        )}
       </section>
     </main>
   );

@@ -5,12 +5,14 @@ import {
   selectPersistedCheckout,
   type PersistedCheckout,
 } from '../features/checkout/checkoutSlice';
+import { catalogReducer } from '../features/products/catalogSlice';
 import { productsReducer } from '../features/products/productsSlice';
 import { loadState, saveState } from '../shared/storage/persistence';
 import { defaultThunkExtra, type ThunkExtra } from './thunk-extra';
 
 export const rootReducer = combineReducers({
   products: productsReducer,
+  catalog: catalogReducer,
   checkout: checkoutReducer,
 });
 

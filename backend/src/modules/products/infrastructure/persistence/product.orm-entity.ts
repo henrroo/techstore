@@ -6,6 +6,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { ProductCategory } from '../../domain/product.js';
 
 @Entity({ name: 'products' })
 @Check('"stock" >= 0')
@@ -34,6 +35,15 @@ export class ProductOrmEntity {
 
   @Column({ name: 'image_url', type: 'varchar', length: 500 })
   imageUrl: string;
+
+  @Column({ type: 'text', array: true, default: () => "'{}'" })
+  images: string[];
+
+  @Column({ type: 'varchar', length: 30, default: 'accessories' })
+  category: ProductCategory;
+
+  @Column({ type: 'text', array: true, default: () => "'{}'" })
+  highlights: string[];
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

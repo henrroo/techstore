@@ -45,7 +45,10 @@ export const buildProduct = (overrides: Partial<Product> = {}): Product => ({
   priceInCents: 34990000,
   currency: 'COP',
   stock: 12,
-  imageUrl: '/images/products/headphones.svg',
+  imageUrl: '/images/catalog/headphones-1.webp',
+  images: ['/images/catalog/headphones-1.webp', '/images/catalog/headphones-2.webp'],
+  category: 'audio',
+  highlights: ['40h battery', 'Adaptive ANC'],
   ...overrides,
 });
 

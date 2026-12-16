@@ -8,10 +8,12 @@ interface ModalProps {
   subtitle?: string;
   onClose: () => void;
   children: ReactNode;
+  /** Wider dialog on desktop, for layouts with a side panel. */
+  wide?: boolean;
 }
 
 /** Accessible dialog: bottom sheet on phones, centered card on larger screens. */
-export function Modal({ title, subtitle, onClose, children }: ModalProps) {
+export function Modal({ title, subtitle, onClose, children, wide = false }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   useLockBodyScroll();
@@ -41,7 +43,7 @@ export function Modal({ title, subtitle, onClose, children }: ModalProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={styles.dialog}
+        className={wide ? `${styles.dialog} ${styles.wide}` : styles.dialog}
       >
         <header className={styles.header}>
           <div>

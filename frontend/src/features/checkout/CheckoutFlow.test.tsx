@@ -28,11 +28,16 @@ const withCheckout = (checkout: Partial<CheckoutState>, items = [buildProduct()]
 const type = (label: RegExp | string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
-function fillDetails() {
+function fillCard() {
   type('Card number', '4242424242424242');
   type('Name on card', 'Pedro Perez');
   type('Expiry', '1229');
   type('CVC', '123a4');
+}
+
+const next = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+
+function fillDelivery() {
   type('Full name', 'Pedro Perez');
   type('Email', 'pedro@example.com');
   type('Mobile', '300 123 4567');
@@ -41,6 +46,7 @@ function fillDetails() {
   type('Department', 'Antioquia');
   type('Postal code (optional)', '05a0021');
 }
+
 
 describe('checkout flow', () => {
   it('keeps focus in a field while typing one key at a time', async () => {
@@ -53,6 +59,10 @@ describe('checkout flow', () => {
     expect(number).toHaveFocus();
     expect(number).toHaveValue('4242 4242 4242 4242');
 
+    type('Name on card', 'Ana Gomez');
+    type('Expiry', '1229');
+    type('CVC', '123');
+    await user.click(screen.getByRole('button', { name: /continue to delivery/i }));
     const name = screen.getByLabelText('Full name');
     await user.click(name);
     await user.keyboard('Ana');
@@ -87,21 +97,34 @@ describe('checkout flow', () => {
     // Step 1: product page
     fireEvent.click(await screen.findByRole('button', { name: /pay with credit card: aurora/i }));
 
-    // Step 2: card + delivery modal, validated on submit
+    // Step 2a: card stage of the modal, validated before moving on
     const dialog = screen.getByRole('dialog', { name: 'Pay with credit card' });
-    fireEvent.click(within(dialog).getByRole('button', { name: /continue to summary/i }));
+    next(/continue to delivery/i);
     expect(within(dialog).getByText('Enter a valid card number')).toBeInTheDocument();
-    expect(within(dialog).getByText('Choose a department')).toBeInTheDocument();
-    expect(extra.tokenizeCard).not.toHaveBeenCalled();
+    next(/^2 delivery$/i); // the stage tab is validated the same way
+    expect(screen.queryByLabelText('Address')).not.toBeInTheDocument();
 
-    fillDetails();
+    fillCard();
     expect(screen.getByLabelText('Card number')).toHaveValue('4242 4242 4242 4242');
     expect(screen.getByLabelText('Expiry')).toHaveValue('12/29');
     expect(screen.getByLabelText('CVC')).toHaveValue('123');
-    expect(screen.getByLabelText('Postal code (optional)')).toHaveValue('050021');
-    expect(within(dialog).getByRole('img', { name: 'VISA' })).toBeInTheDocument();
-
+    expect(within(dialog).getAllByRole('img', { name: 'VISA' }).length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText('Installments'), { target: { value: '3' } });
+    next(/continue to delivery/i);
+
+    // Step 2b: contact + delivery stage
+    expect(screen.getByRole('heading', { name: 'Contact and delivery' })).toHaveFocus();
+    next(/continue to summary/i);
+    expect(within(dialog).getByText('Choose a department')).toBeInTheDocument();
+    expect(extra.tokenizeCard).not.toHaveBeenCalled();
+    fillDelivery();
+    expect(screen.getByLabelText('Postal code (optional)')).toHaveValue('050021');
+
+    // The card stays filled when going back to it.
+    next(/← card/i);
+    expect(screen.getByLabelText('Card number')).toHaveValue('4242 4242 4242 4242');
+    next(/continue to delivery/i);
+
     fireEvent.click(screen.getByRole('button', { name: /increase quantity/i }));
     fireEvent.click(screen.getByRole('button', { name: /increase quantity/i }));
     fireEvent.click(screen.getByRole('button', { name: /decrease quantity/i }));
@@ -115,6 +138,11 @@ describe('checkout flow', () => {
     expect(within(summary).getByText('•••• 4242')).toBeInTheDocument();
     expect(within(summary).getByText(/3 installments/)).toBeInTheDocument();
     expect(within(summary).getByText(/Aurora ANC Headphones × 2/)).toBeInTheDocument();
+    expect(within(summary).getByText('Product amount')).toBeInTheDocument();
+    expect(within(summary).getByText('Base fee')).toBeInTheDocument();
+    expect(within(summary).getByText('Delivery fee')).toBeInTheDocument();
+    expect(within(summary).getByText(/Flat rate to Medellín/)).toBeInTheDocument();
+    expect(within(summary).getByText(/Estimated arrival/)).toBeInTheDocument();
 
     const pay = within(summary).getByRole('button', { name: /^pay/i });
     expect(pay).toHaveTextContent('712.800'); // 2 × 349.900 + 3.000 + 10.000
@@ -165,12 +193,37 @@ describe('checkout flow', () => {
     });
     renderWithStore(<App />, { preloadedState: withCheckout({ step: 'DETAILS' }), extra });
 
+    fillCard();
+    next(/continue to delivery/i);
     fireEvent.blur(screen.getByLabelText('Email'));
     expect(screen.getByText('Enter a valid email')).toBeInTheDocument();
 
-    fillDetails();
+    fillDelivery();
     fireEvent.click(screen.getByRole('button', { name: /continue to summary/i }));
     expect(await screen.findByText('The card was not accepted.')).toBeInTheDocument();
+  });
+
+  it('flips the card preview while the CVC is typed and masks it', () => {
+    const { container } = renderWithStore(<App />, { preloadedState: withCheckout({ step: 'DETAILS' }) });
+    const cvc = screen.getByLabelText('CVC');
+    const card = () => document.body.querySelector('.scene > div');
+    fireEvent.focus(cvc);
+    expect(card()).toHaveClass('flipped');
+    type('CVC', '987');
+    expect(document.body).not.toHaveTextContent('987');
+    expect(document.body).toHaveTextContent('•••');
+    fireEvent.blur(cvc);
+    expect(card()).not.toHaveClass('flipped');
+    expect(container).toBeTruthy();
+  });
+
+  it('goes back to the card stage from the stage tabs', () => {
+    renderWithStore(<App />, { preloadedState: withCheckout({ step: 'DETAILS' }) });
+    fillCard();
+    next(/^2 delivery$/i);
+    expect(screen.getByLabelText('Address')).toBeInTheDocument();
+    next(/^✓ card$/i);
+    expect(screen.getByLabelText('Card number')).toHaveValue('4242 4242 4242 4242');
   });
 
   it('caps the quantity at the available stock', () => {
@@ -198,8 +251,10 @@ describe('checkout flow', () => {
     expect(screen.getByText(/1 payment/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /edit details/i }));
     expect(await screen.findByRole('dialog', { name: 'Pay with credit card' })).toBeInTheDocument();
-    expect(screen.getByLabelText('City')).toHaveValue('Cali');
     expect(screen.getByLabelText('Card number')).toHaveValue('');
+    fillCard();
+    next(/continue to delivery/i);
+    expect(screen.getByLabelText('City')).toHaveValue('Cali');
   });
 
   it('shows payment errors on the summary and loads a missing config', async () => {

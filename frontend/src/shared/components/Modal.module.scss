@@ -35,6 +35,12 @@
   }
 }
 
+.wide {
+  @include from(lg) {
+    width: min(100%, 940px);
+  }
+}
+
 .header {
   display: flex;
   gap: var(--space-3);
