@@ -1,0 +1,81 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.control {
+  position: relative;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  font-size: 1rem; // >= 16px avoids iOS zoom on focus
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+  appearance: none;
+
+  &::placeholder {
+    color: #a0a4b3;
+  }
+
+  &:focus {
+    border-color: var(--color-focus);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(109 106 245 / 20%);
+  }
+}
+
+select.input {
+  padding-right: var(--space-6);
+  background-image: linear-gradient(45deg, transparent 50%, currentcolor 50%),
+    linear-gradient(135deg, currentcolor 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+}
+
+.adornment {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  display: flex;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.control:has(.adornment) .input {
+  padding-right: 64px;
+}
+
+.invalid .input {
+  border-color: var(--color-danger);
+}
+
+.error,
+.hint {
+  font-size: 0.8rem;
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.hint {
+  color: var(--color-text-muted);
+}

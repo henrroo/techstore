@@ -23,7 +23,10 @@ gateway (sandbox).
    delivery assigned and the stock decremented.
 5. **Back to product page** with the updated stock.
 
-Progress is persisted so a refresh resumes the checkout where the customer left it.
+Progress is persisted so a refresh resumes the checkout where the customer left it: the modal
+reopens with contact and delivery data, the summary keeps the card token, and a payment that was
+being processed is followed up until its final status. Raw card data (number, CVC, expiry) lives
+only in the form component and is never written to the store or to `localStorage`.
 
 ## Getting started
 
@@ -45,7 +48,7 @@ The database is seeded with dummy products on API startup (idempotent).
 | App      | Command                          | Coverage |
 | -------- | -------------------------------- | -------- |
 | Backend  | `npm --prefix backend run test:cov`  | 98.9% statements · 99.3% branches · 97.9% functions · 98.8% lines (112 tests) |
-| Frontend | `npm --prefix frontend run test:cov` | _TBD_    |
+| Frontend | `npm --prefix frontend run test:cov` | 97.97% statements · 96.86% branches · 97.14% functions · 98.94% lines (72 tests) |
 
 Backend e2e (real PostgreSQL in the `techstore_test` database, payment gateway faked):
 `npm --prefix backend run test:e2e` — 9 tests. On a database volume created before `docker/` existed, run
@@ -168,6 +171,15 @@ in responses, timing-safe webhook signature check, internal errors never leaked 
 
 **Frontend** (`frontend/src/`)
 
-- `app/` — Redux store (Flux), typed hooks.
-- `features/<feature>/` — slice, API client, page and components.
-- `shared/` — HTTP client, persistence, utilities. `styles/` — design tokens and mixins.
+- `app/` — Redux store (Flux: views dispatch actions, thunks run side effects, reducers update
+  the single store), typed hooks, and `thunk-extra.ts`: the APIs and timers thunks depend on,
+  injected so tests swap them for fakes.
+- `features/products/` — catalog slice, API client, product page and card.
+- `features/checkout/` — `domain/` (pure card and delivery validation: Luhn, VISA / Mastercard
+  detection, expiry, Colombian phone and departments), `api/` (card tokenization straight with the
+  gateway using the public key; our API for config, transactions and payments), `checkoutSlice.ts`
+  (step machine `PRODUCT → DETAILS → SUMMARY → RESULT`, payment and polling thunks) and the
+  components: `CheckoutModal`, `SummaryBackdrop`, `PaymentResult`.
+- `shared/` — HTTP client, versioned `localStorage` persistence, accessible `Modal` (bottom sheet
+  on phones), Material-style `Backdrop`, form fields, buttons, card brand logos.
+- `styles/` — design tokens, mixins (`from(sm|md|lg)` mobile-first breakpoints), global styles.

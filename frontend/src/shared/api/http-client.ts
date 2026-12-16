@@ -17,7 +17,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     response = await fetch(`${env.apiUrl}${path}`, {
       ...init,
-      headers: { 'Content-Type': 'application/json', ...init.headers },
+      // Content-Type only with a body: a plain GET then needs no CORS preflight.
+      headers: init.body ? { 'Content-Type': 'application/json', ...init.headers } : init.headers,
     });
   } catch {
     throw new ApiError(0, 'Network error, please check your connection');

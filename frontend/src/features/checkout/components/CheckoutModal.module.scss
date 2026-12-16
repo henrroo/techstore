@@ -1,0 +1,125 @@
+@use '../../../styles/mixins' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.product {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+}
+
+.productName {
+  font-weight: 650;
+}
+
+.productPrice {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.stepper {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+
+  button {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    color: var(--color-primary);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.35;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  output {
+    min-width: 2ch;
+    font-weight: 700;
+    text-align: center;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: var(--space-3);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+}
+
+// Two columns from small phones up; each child shrinks safely (no overflow at 320px).
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+
+  @include from(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.secure {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--color-success);
+    stroke-width: 2;
+  }
+}
+
+.error {
+  padding: var(--space-3);
+  font-size: 0.9rem;
+  color: var(--color-danger);
+  background: rgb(198 43 59 / 8%);
+  border-radius: var(--radius-sm);
+}
+
+.actions {
+  position: sticky;
+  bottom: calc(-1 * var(--space-4));
+  padding: var(--space-3) 0 var(--space-1);
+  margin-bottom: calc(-1 * var(--space-2));
+  background: linear-gradient(to top, var(--color-surface) 75%, transparent);
+}
