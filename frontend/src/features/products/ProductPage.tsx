@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { checkoutStarted } from '../checkout/checkoutSlice';
 import { ProductCard } from './components/ProductCard';
 import { fetchProducts } from './productsSlice';
 import styles from './ProductPage.module.scss';
@@ -8,18 +8,15 @@ export function ProductPage() {
   const dispatch = useAppDispatch();
   const { items, status, error } = useAppSelector((state) => state.products);
 
-  useEffect(() => {
-    if (status === 'idle') void dispatch(fetchProducts());
-  }, [dispatch, status]);
-
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>TechStore</h1>
         <p className={styles.subtitle}>Gadgets delivered to your door</p>
+        <p className={styles.step}>Step 1 of 4 · Choose a product</p>
       </header>
 
-      {status === 'loading' && (
+      {status === 'loading' && items.length === 0 && (
         <p role="status" className={styles.feedback}>
           Loading products…
         </p>
@@ -34,10 +31,14 @@ export function ProductPage() {
         </div>
       )}
 
-      {status === 'succeeded' && (
+      {items.length > 0 && (
         <section className={styles.grid} aria-label="Products">
           {items.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              onBuy={(p) => dispatch(checkoutStarted(p.id))}
+            />
           ))}
         </section>
       )}

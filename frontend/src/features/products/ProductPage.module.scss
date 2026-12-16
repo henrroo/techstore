@@ -21,6 +21,15 @@
   color: var(--color-text-muted);
 }
 
+.step {
+  margin-top: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
 .grid {
   display: grid;
   grid-template-columns: 1fr;

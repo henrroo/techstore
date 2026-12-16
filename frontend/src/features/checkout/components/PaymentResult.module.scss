@@ -1,0 +1,134 @@
+@use '../../../styles/mixins' as *;
+
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space-4);
+}
+
+.card {
+  --tone: var(--color-primary);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 460px);
+  padding: var(--space-6) var(--space-4) var(--space-5);
+  text-align: center;
+  background: var(--color-surface);
+  border-top: 6px solid var(--tone);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @include from(sm) {
+    padding-inline: var(--space-6);
+  }
+}
+
+.success {
+  --tone: var(--color-success);
+}
+
+.danger {
+  --tone: var(--color-danger);
+}
+
+.pending {
+  --tone: var(--color-warning);
+}
+
+.icon {
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--space-3);
+  fill: color-mix(in srgb, var(--tone) 12%, transparent);
+  stroke: var(--tone);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  path {
+    fill: none;
+    stroke-dasharray: 60;
+    animation: draw 0.5s 0.15s ease-out both;
+  }
+}
+
+.step {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.title {
+  margin-top: var(--space-1);
+  font-size: 1.5rem;
+  font-weight: 800;
+  outline: none;
+}
+
+.text {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-4);
+  margin: var(--space-5) 0;
+  text-align: left;
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+
+  div {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: space-between;
+  }
+
+  dt {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+.reference {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
