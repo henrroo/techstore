@@ -57,6 +57,10 @@ select.input {
   display: flex;
   pointer-events: none;
   transform: translateY(-50%);
+
+  > * {
+    animation: pop-in 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
 }
 
 .control:has(.adornment) .input {
@@ -74,6 +78,35 @@ select.input {
 
 .error {
   color: var(--color-danger);
+  animation: message-in 0.2s ease-out both;
+}
+
+.invalid .input:not(:focus) {
+  animation: shake 0.3s ease-in-out;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-3px);
+  }
+
+  75% {
+    transform: translateX(3px);
+  }
 }
 
 .hint {

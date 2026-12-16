@@ -16,14 +16,22 @@ export function Modal({ title, subtitle, onClose, children }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useLockBodyScroll();
 
+  // Callers often pass an inline onClose (a new function every render). Reading it through a
+  // ref keeps the effect below mount-only: re-running it on each keystroke would move focus
+  // from the field being typed in back to the dialog.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
   useEffect(() => {
     dialogRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') onCloseRef.current();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
 
   return createPortal(
     <div className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>

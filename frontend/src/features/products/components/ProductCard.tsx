@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Button } from '../../../shared/components/Button';
 import { formatCop } from '../../../shared/utils/format';
 import type { Product } from '../products.types';
@@ -7,14 +7,24 @@ import styles from './ProductCard.module.scss';
 interface ProductCardProps {
   product: Product;
   onBuy: (product: Product) => void;
+  /** Position in the grid, used to stagger the entrance animation. */
+  index?: number;
 }
 
-export function ProductCard({ product, onBuy }: ProductCardProps) {
+const LOW_STOCK = 3;
+
+export function ProductCard({ product, onBuy, index = 0 }: ProductCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const soldOut = product.stock === 0;
+  const lowStock = !soldOut && product.stock <= LOW_STOCK;
+  const stockClass = soldOut ? styles.stockOut : lowStock ? styles.stockLow : styles.stock;
 
   return (
-    <article className={styles.card} aria-labelledby={`product-${product.id}`}>
+    <article
+      className={styles.card}
+      aria-labelledby={`product-${product.id}`}
+      style={{ '--stagger': index } as CSSProperties}
+    >
       <div className={styles.media}>
         {imageFailed ? (
           <div className={styles.placeholder} aria-hidden="true">
@@ -41,7 +51,7 @@ export function ProductCard({ product, onBuy }: ProductCardProps) {
 
         <div className={styles.footer}>
           <span className={styles.price}>{formatCop(product.priceInCents)}</span>
-          <span className={soldOut ? styles.stockOut : styles.stock}>
+          <span className={stockClass}>
             {soldOut ? 'Sold out' : `${product.stock} in stock`}
           </span>
         </div>

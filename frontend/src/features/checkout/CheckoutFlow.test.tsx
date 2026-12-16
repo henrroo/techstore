@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {
   buildConfig,
   buildExtra,
@@ -42,6 +43,23 @@ function fillDetails() {
 }
 
 describe('checkout flow', () => {
+  it('keeps focus in a field while typing one key at a time', async () => {
+    const user = userEvent.setup();
+    renderWithStore(<App />, { preloadedState: withCheckout({ step: 'DETAILS' }) });
+
+    const number = screen.getByLabelText('Card number');
+    await user.click(number);
+    await user.keyboard('4242424242424242');
+    expect(number).toHaveFocus();
+    expect(number).toHaveValue('4242 4242 4242 4242');
+
+    const name = screen.getByLabelText('Full name');
+    await user.click(name);
+    await user.keyboard('Ana');
+    expect(name).toHaveFocus();
+    expect(name).toHaveValue('Ana');
+  });
+
   it('goes from the product page to an approved payment and back with fresh stock', async () => {
     const list = jest
       .spyOn(productsApi, 'list')

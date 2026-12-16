@@ -5,16 +5,36 @@
   background: var(--color-surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s ease;
+  animation: card-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.08s * var(--stagger, 0) + 0.1s);
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow:
+        0 2px 4px rgb(20 22 31 / 6%),
+        0 18px 40px rgb(44 42 134 / 16%);
+      transform: translateY(-4px);
+    }
+
+    &:hover .media img {
+      transform: scale(1.05);
+    }
+  }
 }
 
 .media {
   aspect-ratio: 4 / 3;
+  overflow: hidden;
   background: linear-gradient(135deg, #e9e8ff, #dff8de);
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
 
@@ -81,8 +101,34 @@
   background: rgb(31 138 76 / 10%);
 }
 
+.stockLow {
+  @extend %badge;
+  color: var(--color-warning);
+  background: rgb(178 106 0 / 12%);
+  animation: nudge 2.4s 1s ease-in-out infinite;
+}
+
 .stockOut {
   @extend %badge;
   color: var(--color-danger);
   background: rgb(198 43 59 / 10%);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes nudge {
+  0%,
+  85%,
+  100% {
+    transform: none;
+  }
+
+  90% {
+    transform: scale(1.06);
+  }
 }

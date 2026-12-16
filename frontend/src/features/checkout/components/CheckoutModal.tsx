@@ -101,7 +101,7 @@ export function CheckoutModal({ product }: CheckoutModalProps) {
             onBlur={touch('number')}
             error={show('number', cardErrors.number)}
             hint="Sandbox: 4242 4242 4242 4242 approves · 4111 1111 1111 1111 declines"
-            adornment={<CardBrandLogo brand={brand} size={44} />}
+            adornment={<CardBrandLogo key={brand ?? 'none'} brand={brand} size={44} />}
           />
           <TextField
             label="Name on card"

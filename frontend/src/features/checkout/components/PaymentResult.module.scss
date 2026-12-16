@@ -39,10 +39,32 @@
   --tone: var(--color-warning);
 }
 
+.iconWrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-3);
+
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border: 2px solid var(--tone);
+    border-radius: 50%;
+    opacity: 0;
+    animation: ring 1.6s 0.4s ease-out 2;
+  }
+
+  &::after {
+    animation-delay: 0.8s;
+  }
+}
+
 .icon {
   width: 72px;
   height: 72px;
-  margin-bottom: var(--space-3);
+  animation: icon-pop 0.5s 0.1s cubic-bezier(0.3, 1.4, 0.5, 1) both;
   fill: color-mix(in srgb, var(--tone) 12%, transparent);
   stroke: var(--tone);
   stroke-width: 3;
@@ -130,5 +152,23 @@
 @keyframes draw {
   from {
     stroke-dashoffset: 60;
+  }
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes icon-pop {
+  from {
+    transform: scale(0.5);
   }
 }

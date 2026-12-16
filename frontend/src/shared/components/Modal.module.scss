@@ -91,6 +91,24 @@
   padding: var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
+
+  // Form sections slide in one after another when the dialog opens.
+  :where(form) > * {
+    animation: section-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+    @for $i from 1 through 6 {
+      &:nth-child(#{$i}) {
+        animation-delay: 0.1s + 0.06s * $i;
+      }
+    }
+  }
+}
+
+@keyframes section-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 @keyframes fade-in {

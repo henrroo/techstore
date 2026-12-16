@@ -39,6 +39,8 @@
 
   &:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-primary) 88%, black);
+    box-shadow: 0 10px 22px rgb(44 42 134 / 32%);
+    transform: translateY(-1px);
   }
 }
 

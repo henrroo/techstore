@@ -75,7 +75,9 @@ export function PaymentResult({ transaction, productName }: PaymentResultProps) 
   return (
     <main className={styles.page}>
       <section className={`${styles.card} ${styles[copy.tone]}`} aria-live="polite">
-        <StatusIcon tone={copy.tone} />
+        <span className={styles.iconWrap}>
+          <StatusIcon tone={copy.tone} />
+        </span>
         <p className={styles.step}>Step 4 of 4</p>
         <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
           {copy.title}
