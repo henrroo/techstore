@@ -172,7 +172,7 @@ describe('checkout flow', () => {
     renderWithStore(<App />, {
       preloadedState: withCheckout({
         step: 'SUMMARY',
-        card: { token: 'tok_1', brand: 'MASTERCARD', lastFour: '4444', holder: 'A B', installments: 1 },
+        card: { token: 'tok_1', gatewayKey: 'pub_test_x', brand: 'MASTERCARD', lastFour: '4444', holder: 'A B', installments: 1 },
         delivery: { addressLine1: 'Calle 1', addressLine2: '', city: 'Cali', region: 'Valle del Cauca', postalCode: '' },
       }),
     });
@@ -198,7 +198,7 @@ describe('checkout flow', () => {
         config: null,
         acceptTerms: true,
         acceptPersonalData: true,
-        card: { token: 'tok_1', brand: 'VISA', lastFour: '4242', holder: 'A B', installments: 1 },
+        card: { token: 'tok_1', gatewayKey: 'pub_test_x', brand: 'VISA', lastFour: '4242', holder: 'A B', installments: 1 },
       }),
     });
     const summary = screen.getByRole('dialog', { name: 'Payment summary' });
@@ -217,7 +217,7 @@ describe('checkout flow', () => {
       extra,
       preloadedState: withCheckout({
         step: 'SUMMARY',
-        card: { token: 'tok_1', brand: 'VISA', lastFour: '4242', holder: 'A B', installments: 1 },
+        card: { token: 'tok_1', gatewayKey: 'pub_test_x', brand: 'VISA', lastFour: '4242', holder: 'A B', installments: 1 },
         transaction: buildTransaction({ payment: buildPayment() }),
       }),
     });

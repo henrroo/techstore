@@ -3,7 +3,8 @@
  * Never persist raw card data here: only tokens/ids returned by the APIs.
  */
 const STORAGE_KEY = 'techstore:state';
-const VERSION = 1;
+// v2: card tokens carry the gateway key they were issued for (v1 progress is discarded).
+const VERSION = 2;
 
 interface Envelope<T> {
   version: number;

@@ -17,6 +17,8 @@ export interface CardForm {
 /** What remains of the card after tokenization: safe to keep in the store. */
 export interface CardSummary {
   token: string;
+  /** Gateway public key the token was issued for: a token only works in that environment. */
+  gatewayKey: string;
   brand: CardBrand;
   lastFour: string;
   holder: string;

@@ -10,6 +10,7 @@ import { ApiError } from '../../shared/api/http-client';
 import { saveState } from '../../shared/storage/persistence';
 import {
   backToDetails,
+  CARD_EXPIRED_MESSAGE,
   checkoutClosed,
   checkoutFinished,
   checkoutStarted,
@@ -44,7 +45,7 @@ const summaryState = (overrides: Partial<CheckoutState> = {}): Partial<RootState
     quantity: 2,
     customer: details.customer,
     delivery: details.delivery,
-    card: { token: 'tok_test_1', brand: 'VISA', lastFour: '4242', holder: 'PEDRO PEREZ', installments: 3 },
+    card: { token: 'tok_test_1', gatewayKey: 'pub_test_x', brand: 'VISA', lastFour: '4242', holder: 'PEDRO PEREZ', installments: 3 },
     acceptTerms: true,
     acceptPersonalData: true,
     config: buildConfig(),
@@ -127,18 +128,18 @@ describe('submitDetails', () => {
       step: 'SUMMARY',
       activity: 'idle',
       quantity: 2,
-      card: { token: 'tok_test_123456789', brand: 'VISA', lastFour: '4242', holder: 'PEDRO PEREZ', installments: 3 },
+      card: { token: 'tok_test_123456789', gatewayKey: 'pub_test_x', brand: 'VISA', lastFour: '4242', holder: 'PEDRO PEREZ', installments: 3 },
     });
     expect(JSON.stringify(checkout())).not.toContain('4242 4242 4242 4242');
     expect(JSON.stringify(checkout())).not.toContain('"cvc"');
   });
 
-  it('reuses a loaded config and shows tokenization errors', async () => {
+  it('refreshes the gateway config before tokenizing and shows tokenization errors', async () => {
     const { store, extra, checkout } = setup(summaryState({ step: 'DETAILS' }), {
       tokenizeCard: jest.fn().mockRejectedValue(new Error('The card was not accepted')),
     });
     await store.dispatch(submitDetails(details));
-    expect(extra.checkoutApi.getConfig).not.toHaveBeenCalled();
+    expect(extra.checkoutApi.getConfig).toHaveBeenCalledTimes(1);
     expect(checkout()).toMatchObject({ step: 'DETAILS', activity: 'idle', error: 'The card was not accepted' });
   });
 
@@ -152,6 +153,35 @@ describe('submitDetails', () => {
 });
 
 describe('payOrder', () => {
+  it('asks for the card again when the gateway keys changed since it was tokenized', async () => {
+    const { store, extra, checkout } = setup(summaryState(), {
+      checkoutApi: {
+        ...buildExtra().checkoutApi,
+        getConfig: jest.fn().mockResolvedValue(
+          buildConfig({ paymentGateway: { publicKey: 'pub_test_new', apiUrl: 'https://gateway.test/v1' } }),
+        ),
+      },
+    });
+    await store.dispatch(payOrder());
+
+    expect(extra.checkoutApi.createTransaction).not.toHaveBeenCalled();
+    expect(extra.checkoutApi.pay).not.toHaveBeenCalled();
+    expect(checkout()).toMatchObject({
+      step: 'DETAILS',
+      card: null,
+      activity: 'idle',
+      error: CARD_EXPIRED_MESSAGE,
+    });
+  });
+
+  it('does not recheck the keys when only following up a paid transaction', async () => {
+    const paid = buildTransaction({ payment: buildPayment() });
+    const { store, extra } = setup(summaryState({ transaction: paid }));
+    await store.dispatch(payOrder());
+    expect(extra.checkoutApi.getConfig).not.toHaveBeenCalled();
+    expect(extra.checkoutApi.pay).not.toHaveBeenCalled();
+  });
+
   it('creates the transaction, pays it and polls until final', async () => {
     const getTransaction = jest
       .fn()

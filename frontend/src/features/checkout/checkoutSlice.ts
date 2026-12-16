@@ -61,6 +61,9 @@ interface ThunkApi {
   rejectValue: string;
 }
 
+export const CARD_EXPIRED_MESSAGE =
+  'Your card details expired. Please enter them again to continue.';
+
 const messageOf = (error: unknown, fallback: string): string =>
   error instanceof Error && error.message ? error.message : fallback;
 
@@ -82,10 +85,10 @@ export const submitDetails = createAsyncThunk<
   Omit<DetailsInput, 'card'> & { card: CardSummary },
   DetailsInput,
   ThunkApi
->('checkout/submitDetails', async (input, { getState, dispatch, extra, rejectWithValue }) => {
+>('checkout/submitDetails', async (input, { dispatch, extra, rejectWithValue }) => {
   try {
-    const config =
-      getState().checkout.config ?? (await dispatch(fetchCheckoutConfig()).unwrap());
+    // Always the current gateway settings: a token issued for other keys cannot be charged.
+    const config = await dispatch(fetchCheckoutConfig()).unwrap();
     const token = await extra.tokenizeCard(input.card, config.paymentGateway);
     return {
       installments: input.installments,
@@ -94,6 +97,7 @@ export const submitDetails = createAsyncThunk<
       delivery: input.delivery,
       card: {
         token: token.token,
+        gatewayKey: config.paymentGateway.publicKey,
         brand: detectBrand(input.card.number) ?? 'VISA',
         lastFour: token.lastFour,
         holder: input.card.holder.trim(),
@@ -122,6 +126,16 @@ export const payOrder = createAsyncThunk<Transaction, void, ThunkApi>(
     if (!state.productId || !state.card) return rejectWithValue('Checkout data is incomplete');
 
     try {
+      if (!state.transaction?.payment) {
+        // The gateway keys may have changed since the card was tokenized (e.g. a resumed
+        // checkout): such a token would be refused, so ask for the card again instead.
+        const config = await dispatch(fetchCheckoutConfig()).unwrap();
+        if (config.paymentGateway.publicKey !== state.card.gatewayKey) {
+          dispatch(backToDetails());
+          return rejectWithValue(CARD_EXPIRED_MESSAGE);
+        }
+      }
+
       let transaction = state.transaction;
       if (!transaction) {
         const { delivery, customer } = state;
