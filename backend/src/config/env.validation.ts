@@ -7,6 +7,7 @@ import {
   IsString,
   IsUrl,
   Min,
+  ValidateIf,
   validateSync,
 } from 'class-validator';
 
@@ -41,6 +42,15 @@ class EnvironmentVariables {
   @IsOptional()
   @IsBooleanString()
   DB_SYNCHRONIZE = 'false';
+
+  /** Public base URL of the static assets CDN. Empty = images stay relative to the web app. */
+  @ValidateIf((env: EnvironmentVariables) => env.ASSETS_BASE_URL !== '')
+  @IsUrl({
+    protocols: ['http', 'https'],
+    require_protocol: true,
+    require_tld: false,
+  })
+  ASSETS_BASE_URL = '';
 
   @Type(() => Number)
   @IsInt()
