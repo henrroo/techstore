@@ -12,7 +12,7 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
     priceInCents: 34990000,
     currency: 'COP',
     stock: 12,
-    imageUrl: '/images/products/headphones.webp',
+    imageUrl: '/images/products/headphones.svg',
   },
   {
     sku: 'TS-SW-002',
@@ -22,7 +22,7 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
     priceInCents: 52900000,
     currency: 'COP',
     stock: 8,
-    imageUrl: '/images/products/smartwatch.webp',
+    imageUrl: '/images/products/smartwatch.svg',
   },
   {
     sku: 'TS-KB-003',
@@ -32,7 +32,7 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
     priceInCents: 41500000,
     currency: 'COP',
     stock: 15,
-    imageUrl: '/images/products/keyboard.webp',
+    imageUrl: '/images/products/keyboard.svg',
   },
   {
     sku: 'TS-EB-004',
@@ -42,7 +42,7 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
     priceInCents: 27990000,
     currency: 'COP',
     stock: 20,
-    imageUrl: '/images/products/earbuds.webp',
+    imageUrl: '/images/products/earbuds.svg',
   },
   {
     sku: 'TS-SP-005',
@@ -52,7 +52,7 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
     priceInCents: 19900000,
     currency: 'COP',
     stock: 5,
-    imageUrl: '/images/products/speaker.webp',
+    imageUrl: '/images/products/speaker.svg',
   },
   {
     sku: 'TS-PB-006',
@@ -62,6 +62,6 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
     priceInCents: 15990000,
     currency: 'COP',
     stock: 25,
-    imageUrl: '/images/products/powerbank.webp',
+    imageUrl: '/images/products/powerbank.svg',
   },
 ];

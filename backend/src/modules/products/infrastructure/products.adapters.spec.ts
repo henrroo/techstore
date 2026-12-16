@@ -12,7 +12,11 @@ import { TypeOrmProductRepository } from './persistence/typeorm-product.reposito
 describe('Products adapters', () => {
   describe('ProductsController', () => {
     const product = buildProduct();
-    const build = (all = ok([product]), one: unknown = ok(product)) =>
+    const build = (
+      all = ok([product]),
+      one: unknown = ok(product),
+      assetsBaseUrl = '',
+    ) =>
       new ProductsController(
         {
           execute: jest.fn().mockResolvedValue(all),
@@ -20,6 +24,7 @@ describe('Products adapters', () => {
         {
           execute: jest.fn().mockResolvedValue(one),
         } as unknown as GetProductByIdUseCase,
+        assetsBaseUrl,
       );
 
     it('GET /products returns DTOs', async () => {
@@ -32,6 +37,21 @@ describe('Products adapters', () => {
       await expect(build().findOne(product.id)).resolves.toMatchObject({
         sku: 'TS-HP-001',
       });
+    });
+
+    it('keeps relative image paths when no assets base URL is set', async () => {
+      const [dto] = await build().findAll();
+      expect(dto.imageUrl).toBe('/images/products/headphones.svg');
+    });
+
+    it('resolves image paths against the assets base URL', async () => {
+      const cdn = 'https://d111111abcdef8.cloudfront.net';
+      const controller = build(ok([product]), ok(product), cdn);
+      const [listed] = await controller.findAll();
+      const one = await controller.findOne(product.id);
+      expect(listed.imageUrl).toBe(`${cdn}/images/products/headphones.svg`);
+      expect(one.imageUrl).toBe(`${cdn}/images/products/headphones.svg`);
+      expect(product.imageUrl).toBe('/images/products/headphones.svg');
     });
 
     it('GET /products/:id answers 404 when not found', async () => {

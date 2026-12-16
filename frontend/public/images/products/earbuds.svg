@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f7f2"/><stop offset="1" stop-color="#e3ecff"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="480" height="360" fill="url(#bg)"/>
+<circle cx="70" cy="60" r="120" fill="#fff" opacity=".35"/>
+<circle cx="430" cy="320" r="140" fill="#fff" opacity=".28"/>
+<g fill="#6d6af5" opacity=".35"><circle cx="410" cy="70" r="4"/><circle cx="60" cy="290" r="3"/><circle cx="395" cy="200" r="2.5"/></g>
+<ellipse cx="240" cy="308" rx="140" ry="13" fill="#1b1a4d" opacity=".13"/>
+
+<rect x="112" y="196" width="160" height="100" rx="44" fill="#fff" stroke="#d9dbe7" stroke-width="2"/>
+<path d="M114 232 H270" stroke="#d9dbe7" stroke-width="2"/>
+<rect x="112" y="196" width="160" height="34" rx="17" fill="url(#sheen)"/>
+<circle cx="192" cy="262" r="5" fill="#3ccf9a"/>
+
+<g transform="rotate(-14 318 150)">
+<rect x="310" y="150" width="16" height="72" rx="8" fill="#fff" stroke="#d9dbe7" stroke-width="2"/>
+<ellipse cx="318" cy="150" rx="26" ry="22" fill="#fff" stroke="#d9dbe7" stroke-width="2"/>
+<ellipse cx="296" cy="152" rx="11" ry="10" fill="#6d6af5"/>
+<ellipse cx="326" cy="142" rx="9" ry="5" fill="#eef0f6"/>
+<rect x="315" y="212" width="6" height="5" rx="2" fill="#c4c7d6"/>
+</g>
+<g transform="rotate(12 372 168) translate(744 0) scale(-1 1)">
+<rect x="364" y="168" width="16" height="72" rx="8" fill="#fff" stroke="#d9dbe7" stroke-width="2"/>
+<ellipse cx="372" cy="168" rx="26" ry="22" fill="#fff" stroke="#d9dbe7" stroke-width="2"/>
+<ellipse cx="350" cy="170" rx="11" ry="10" fill="#6d6af5"/>
+<ellipse cx="380" cy="160" rx="9" ry="5" fill="#eef0f6"/>
+<rect x="369" y="230" width="6" height="5" rx="2" fill="#c4c7d6"/>
+</g>
+</svg>
