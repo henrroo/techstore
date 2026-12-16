@@ -5,6 +5,7 @@ import { AppService } from './app.service.js';
 import { validateEnv } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
+import { TransactionsModule } from './modules/transactions/transactions.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ProductsModule } from './modules/products/products.module.js';
     }),
     DatabaseModule,
     ProductsModule,
+    TransactionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
