@@ -12,6 +12,17 @@ export const API_PREFIX = 'api/v1';
 export function configureApp(app: INestApplication): INestApplication {
   const config = app.get(ConfigService);
 
+  // Behind CloudFront + a load balancer, the client IP is N hops back in X-Forwarded-For.
+  // Without this every request would share the proxy's IP (and one rate-limit bucket).
+  const trustProxy = Number(config.get('TRUST_PROXY') ?? 0);
+  if (trustProxy > 0) {
+    (
+      app.getHttpAdapter().getInstance() as {
+        set: (k: string, v: number) => void;
+      }
+    ).set('trust proxy', trustProxy);
+  }
+
   app.use(helmet());
   app.use(
     rateLimit({

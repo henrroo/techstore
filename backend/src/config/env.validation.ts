@@ -23,6 +23,12 @@ class EnvironmentVariables {
   @IsString()
   CORS_ORIGIN = 'http://localhost:5173';
 
+  /** Proxy hops in front of the API (CloudFront + load balancer = 2). 0 = trust none. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  TRUST_PROXY = 0;
+
   @IsString()
   DB_HOST: string;
 
@@ -42,6 +48,16 @@ class EnvironmentVariables {
   @IsOptional()
   @IsBooleanString()
   DB_SYNCHRONIZE = 'false';
+
+  /** Apply pending migrations at boot (deployed environments). */
+  @IsOptional()
+  @IsBooleanString()
+  DB_MIGRATIONS_RUN = 'false';
+
+  /** CA bundle used to verify the database TLS certificate in production. */
+  @IsOptional()
+  @IsString()
+  DB_SSL_CA?: string;
 
   /** Public base URL of the static assets CDN. Empty = images stay relative to the web app. */
   @ValidateIf((env: EnvironmentVariables) => env.ASSETS_BASE_URL !== '')

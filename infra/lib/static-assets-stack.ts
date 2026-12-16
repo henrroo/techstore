@@ -2,11 +2,11 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
-import * as iam from 'aws-cdk-lib/aws-iam';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import type { Construct } from 'constructs';
+import { allowDistributionRead } from './constructs/private-bucket-origin.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -100,26 +100,7 @@ export class StaticAssetsStack extends Stack {
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
     });
 
-    // Read access for this distribution only (SourceArn), in this account only (SourceAccount).
-    this.bucket.addToResourcePolicy(
-      new iam.PolicyStatement({
-        sid: 'AllowCloudFrontOacRead',
-        principals: [new iam.ServicePrincipal('cloudfront.amazonaws.com')],
-        actions: ['s3:GetObject'],
-        resources: [this.bucket.arnForObjects('*')],
-        conditions: {
-          StringEquals: {
-            'AWS:SourceArn': this.formatArn({
-              service: 'cloudfront',
-              region: '',
-              resource: 'distribution',
-              resourceName: this.distribution.distributionId,
-            }),
-            'AWS:SourceAccount': this.account,
-          },
-        },
-      }),
-    );
+    allowDistributionRead(this.bucket, this.distribution);
 
     new s3deploy.BucketDeployment(this, 'ProductImages', {
       sources: [s3deploy.Source.asset(props.productImagesDir ?? PRODUCT_IMAGES_DIR)],

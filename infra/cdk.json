@@ -1,12 +1,20 @@
 {
   "app": "npx tsx bin/infra.ts",
-  "watch": { "include": ["bin/**", "lib/**"] },
+  "watch": {
+    "include": [
+      "bin/**",
+      "lib/**"
+    ]
+  },
   "context": {
     "@aws-cdk/core:checkSecretUsage": true,
     "@aws-cdk/aws-iam:minimizePolicies": true,
     "@aws-cdk/aws-s3:createDefaultLoggingPolicy": true,
     "@aws-cdk/aws-s3:serverSideEncryptionBucketKeyDefault": true,
     "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
-    "@aws-cdk/core:target-partitions": ["aws"]
+    "@aws-cdk/core:target-partitions": [
+      "aws"
+    ],
+    "@aws-cdk/core:defaultCrossStackReferences": "strong"
   }
 }

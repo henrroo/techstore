@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+test
+.env
+.env.*
+*.tsbuildinfo
+**/*.spec.ts
+**/*.spec-helpers.ts
+Dockerfile
+.dockerignore
+.claude

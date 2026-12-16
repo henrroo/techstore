@@ -42,3 +42,33 @@ describe('validateEnv - ASSETS_BASE_URL', () => {
     },
   );
 });
+
+describe('validateEnv - deployment settings', () => {
+  it('defaults to no trusted proxies and no migrations at boot', () => {
+    expect(validateEnv(baseEnv)).toMatchObject({
+      TRUST_PROXY: 0,
+      DB_MIGRATIONS_RUN: 'false',
+    });
+  });
+
+  it('accepts proxy hops, migrations at boot and a CA path', () => {
+    expect(
+      validateEnv({
+        ...baseEnv,
+        TRUST_PROXY: '2',
+        DB_MIGRATIONS_RUN: 'true',
+        DB_SSL_CA: '/ca.pem',
+      }),
+    ).toMatchObject({
+      TRUST_PROXY: 2,
+      DB_MIGRATIONS_RUN: 'true',
+      DB_SSL_CA: '/ca.pem',
+    });
+  });
+
+  it('rejects a negative proxy count', () => {
+    expect(() => validateEnv({ ...baseEnv, TRUST_PROXY: '-1' })).toThrow(
+      /TRUST_PROXY/,
+    );
+  });
+});

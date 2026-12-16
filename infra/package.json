@@ -8,9 +8,12 @@
   "scripts": {
     "build": "tsc --noEmit",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "synth": "cdk synth --strict",
-    "diff": "cdk diff",
-    "deploy": "cdk deploy --all",
+    "build:web": "VITE_API_URL=/api/v1 npm --prefix ../frontend run build",
+    "synth": "npm run build:web && cdk synth --strict",
+    "diff": "npm run build:web && cdk diff",
+    "deploy": "npm run build:web && cdk deploy --all",
+    "secret:payment": "scripts/put-payment-secret.sh",
+    "restart:api": "aws ecs update-service --cluster \"$(aws cloudformation describe-stacks --stack-name TechStoreApp --query \"Stacks[0].Outputs[?OutputKey=='ClusterName'].OutputValue\" --output text)\" --service \"$(aws cloudformation describe-stacks --stack-name TechStoreApp --query \"Stacks[0].Outputs[?OutputKey=='ServiceName'].OutputValue\" --output text)\" --force-new-deployment --query service.serviceName --output text",
     "destroy": "cdk destroy --all"
   },
   "dependencies": {
