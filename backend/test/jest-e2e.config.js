@@ -5,7 +5,7 @@ export default {
   ...base,
   rootDir: '.',
   testRegex: '.e2e-spec.ts$',
-  setupFiles: ['<rootDir>/../jest.setup.js'],
+  setupFiles: ['<rootDir>/../jest.setup.js', '<rootDir>/e2e.env.js'],
   collectCoverageFrom: undefined,
   coverageThreshold: undefined,
 };
