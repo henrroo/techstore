@@ -126,7 +126,7 @@ stock, existing ones get their name, price and photos refreshed, and stock is ne
 | --- | ------- | ------ |
 | Backend | `npm --prefix backend run test:cov` | 144 tests · 98.7% statements, 99.4% branches, 97.5% functions, 98.6% lines |
 | Frontend | `npm --prefix frontend run test:cov` | 94 tests · 98.1% statements, 95.3% branches, 97.7% functions, 99.1% lines |
-| Infra | `npm --prefix infra test` | 15 tests (CDK template assertions) |
+| Infra | `npm --prefix infra test` | 16 tests (CDK template assertions) |
 
 Backend e2e (real PostgreSQL in the `techstore_test` database, payment gateway faked):
 `npm --prefix backend run test:e2e`, 9 tests. On a database volume created before `docker/`
