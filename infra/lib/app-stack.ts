@@ -114,11 +114,13 @@ export class AppStack extends Stack {
           override: true,
         },
         contentSecurityPolicy: {
-          // connect-src allows https: because cards are tokenized directly with the gateway.
+          // connect-src allows https: because cards are tokenized directly with the gateway, whose
+          // host comes from configuration. Styles are bundled files only: React sets the few dynamic
+          // styles through the DOM style API, which CSP does not treat as inline styles.
           contentSecurityPolicy: [
             "default-src 'self'",
             "script-src 'self'",
-            "style-src 'self' 'unsafe-inline'",
+            "style-src 'self'",
             `img-src 'self' data: ${assetsHost}`,
             "connect-src 'self' https:",
             "font-src 'self' data:",

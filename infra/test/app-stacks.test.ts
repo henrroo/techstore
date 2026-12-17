@@ -137,6 +137,21 @@ describe('AppStack', () => {
     });
   });
 
+  it('allows no inline scripts or styles in the content security policy', () => {
+    const policies = appTemplate.findResources('AWS::CloudFront::ResponseHeadersPolicy');
+    const csp = Object.values(policies).map(
+      (p) =>
+        p.Properties.ResponseHeadersPolicyConfig.SecurityHeadersConfig.ContentSecurityPolicy
+          .ContentSecurityPolicy as string,
+    );
+    expect(csp.length).toBeGreaterThan(0);
+    for (const value of csp) {
+      expect(value).toContain("style-src 'self';");
+      expect(value).not.toContain('unsafe-inline');
+      expect(value).not.toContain('unsafe-eval');
+    }
+  });
+
   it('fails fast when the web app has not been built', () => {
     expect(
       () =>

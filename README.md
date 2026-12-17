@@ -318,8 +318,10 @@ Aligned with the OWASP Top 10 and ASVS basics:
 - **HTTPS everywhere:** CloudFront redirects HTTP to HTTPS, HSTS (one year, subdomains). Behind CloudFront the
   load balancer is only reachable privately through the VPC origin, and the API's connection to the
   database uses TLS verified against the RDS CA bundle.
-- **Security headers:** CSP (`default-src 'self'`, no inline scripts), `X-Content-Type-Options`,
-  `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` at the edge; Helmet in the API.
+- **Security headers:** CSP (`default-src 'self'`, no inline scripts or styles, `object-src 'none'`,
+  `frame-ancestors 'none'`), `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`,
+  `Permissions-Policy` at the edge; Helmet in the API. The deployed site scores **A+ (115/100, 12 of
+  12 tests passed)** on [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory/analyze?host=d31ixjkmcds17e.cloudfront.net).
 - **Input validation:** DTO whitelisting (unknown fields rejected), UUID checks, quantity caps,
   environment validated at boot.
 - **Sensitive data:** card data is tokenized in the browser and never reaches the API; only brand
